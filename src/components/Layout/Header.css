@@ -1,0 +1,108 @@
+.app-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--header-height);
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 90;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  transition: background var(--transition-slow), border-color var(--transition-slow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html.dark .app-header {
+  background: rgba(26, 26, 46, 0.85);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.header-left { display: flex; align-items: center; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.hamburger-btn { display: none; }
+
+.role-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  position: relative;
+}
+
+.role-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.role-select {
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  padding-right: 18px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.role-select option { background: var(--surface); color: var(--text); }
+.role-chevron { color: var(--accent); flex-shrink: 0; }
+
+.export-wrapper { position: relative; }
+
+.export-btn { gap: 6px; }
+
+.export-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  min-width: 160px;
+  overflow: hidden;
+  z-index: 200;
+  animation: fadeSlideDown 0.15s ease;
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.export-dropdown button {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+  transition: background 0.15s;
+}
+.export-dropdown button:hover { background: var(--surface-2); }
+
+.theme-toggle { color: var(--text-secondary); }
+.theme-toggle:hover { color: var(--accent); }
+
+@media (max-width: 768px) {
+  .hamburger-btn { display: flex; }
+  .app-header { padding: 0 16px; left: 0; }
+  .role-label span:not(svg) { display: none; }
+}
