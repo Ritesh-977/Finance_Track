@@ -137,5 +137,3 @@ Zustand store (`useAppStore`) manages:
 All state is persisted via Zustand's `persist` middleware with `localStorage`.
 
 ---
-
-*Built as a senior frontend developer assignment submission.*
