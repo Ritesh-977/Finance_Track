@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
+  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { Wallet, TrendingUp, TrendingDown, Percent } from 'lucide-react';
@@ -11,7 +11,7 @@ import { formatCurrency } from '../utils/formatters';
 import { getSummary, getMonthlyTotals, getBalanceTrend, getCategoryTotals } from '../utils/analytics';
 import './Dashboard.css';
 
-const CustomTooltip = ({ active, payload, label, prefix = '₹' }) => {
+const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="chart-tooltip">
@@ -19,7 +19,7 @@ const CustomTooltip = ({ active, payload, label, prefix = '₹' }) => {
       {payload.map((p, i) => (
         <div key={i} className="tooltip-row">
           <span className="tooltip-dot" style={{ background: p.color }} />
-          <span>{p.name}: <strong>{prefix}{p.value?.toLocaleString('en-IN')}</strong></span>
+          <span>{p.name}: <strong>₹{p.value?.toLocaleString('en-IN')}</strong></span>
         </div>
       ))}
     </div>
@@ -47,7 +47,7 @@ export default function Dashboard() {
 
   const isDark = document.documentElement.classList.contains('dark');
   const axisColor = isDark ? '#64748b' : '#94a3b8';
-  const gridColor = isDark ? '#2e2e50' : '#f1f5f9';
+  const gridColor = isDark ? '#282840' : '#f1f5f9';
 
   const cards = [
     {
@@ -99,18 +99,18 @@ export default function Dashboard() {
       {/* Summary Cards */}
       <div className="grid-4 cards-grid">
         {cards.map((card, i) => (
-          <SummaryCard key={card.title} {...card} delay={i * 0.08} />
+          <SummaryCard key={card.title} {...card} delay={i * 0.07} />
         ))}
       </div>
 
       {/* Charts Row 1 */}
       <div className="charts-row-1">
-        {/* Balance Trend */}
+        {/* Balance Trend - Area Chart */}
         <motion.div
           className="card chart-card chart-wide"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
+          transition={{ delay: 0.32, ease: 'easeOut' }}
         >
           <div className="chart-header">
             <div>
@@ -118,37 +118,38 @@ export default function Dashboard() {
               <div className="section-subtitle">Running balance over time</div>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={220}>
-            <LineChart data={trend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+          <ResponsiveContainer width="100%" height={210}>
+            <AreaChart data={trend} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="balanceGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.18} />
                   <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+              <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
               <XAxis dataKey="month" tick={{ fill: axisColor, fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} />
-              <Tooltip content={<CustomTooltip prefix="₹" />} />
-              <Line
+              <YAxis tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} width={50} />
+              <Tooltip content={<CustomTooltip />} />
+              <Area
                 type="monotone"
                 dataKey="balance"
                 stroke="#6366f1"
-                strokeWidth={3}
-                dot={{ r: 5, fill: '#6366f1', strokeWidth: 2, stroke: '#fff' }}
-                activeDot={{ r: 7 }}
+                strokeWidth={2.5}
+                fill="url(#balanceGrad)"
+                dot={{ r: 4, fill: '#6366f1', strokeWidth: 2, stroke: '#fff' }}
+                activeDot={{ r: 6, strokeWidth: 0 }}
                 name="Balance"
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </motion.div>
 
         {/* Spending Breakdown */}
         <motion.div
           className="card chart-card chart-narrow"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+          transition={{ delay: 0.38, ease: 'easeOut' }}
         >
           <div className="chart-header">
             <div>
@@ -156,16 +157,17 @@ export default function Dashboard() {
               <div className="section-subtitle">By category (all time)</div>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={190}>
             <PieChart>
               <Pie
                 data={catTotals}
                 cx="50%"
                 cy="50%"
-                innerRadius={52}
-                outerRadius={80}
+                innerRadius={50}
+                outerRadius={78}
                 paddingAngle={3}
                 dataKey="value"
+                strokeWidth={0}
               >
                 {catTotals.map((entry, i) => (
                   <Cell key={i} fill={entry.fill} />
@@ -189,9 +191,9 @@ export default function Dashboard() {
       {/* Income vs Expenses Bar Chart */}
       <motion.div
         className="card chart-card"
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.45 }}
+        transition={{ delay: 0.44, ease: 'easeOut' }}
       >
         <div className="chart-header">
           <div>
@@ -199,15 +201,15 @@ export default function Dashboard() {
             <div className="section-subtitle">Monthly comparison</div>
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={monthly} margin={{ top: 5, right: 20, left: 0, bottom: 5 }} barCategoryGap="30%">
+        <ResponsiveContainer width="100%" height={210}>
+          <BarChart data={monthly} margin={{ top: 8, right: 16, left: 0, bottom: 0 }} barCategoryGap="35%">
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
             <XAxis dataKey="month" tick={{ fill: axisColor, fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} />
+            <YAxis tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} width={50} />
             <Tooltip content={<CustomTooltip />} />
-            <Legend wrapperStyle={{ fontSize: 13, paddingTop: 10 }} />
-            <Bar dataKey="income" name="Income" fill="#22c55e" radius={[6, 6, 0, 0]} />
-            <Bar dataKey="expenses" name="Expenses" fill="#ef4444" radius={[6, 6, 0, 0]} />
+            <Legend wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
+            <Bar dataKey="income" name="Income" fill="#22c55e" radius={[5, 5, 0, 0]} />
+            <Bar dataKey="expenses" name="Expenses" fill="#ef4444" radius={[5, 5, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </motion.div>

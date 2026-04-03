@@ -9,17 +9,19 @@ export default function SummaryCard({ title, value, trend, trendLabel, icon: Ico
   return (
     <motion.div
       className="summary-card card"
-      initial={{ opacity: 0, y: 20 }}
+      style={{ '--card-color': color }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay }}
+      transition={{ duration: 0.35, delay, ease: 'easeOut' }}
+      whileHover={{ y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
     >
       <div className="summary-card-top">
-        <div className="summary-card-icon" style={{ background: color + '20', color }}>
-          <Icon size={22} />
+        <div className="summary-card-icon" style={{ background: color + '18', color }}>
+          <Icon size={20} />
         </div>
         {trend != null && (
           <div className={`trend-badge ${isNeutral ? 'neutral' : isPositive ? 'positive' : 'negative'}`}>
-            {isNeutral ? <Minus size={12} /> : isPositive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+            {isNeutral ? <Minus size={11} /> : isPositive ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
             {Math.abs(trend)}%
           </div>
         )}
